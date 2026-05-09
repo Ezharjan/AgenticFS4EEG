@@ -1,0 +1,372 @@
+(ml) PS D:\Github\CourseML\github_shared\project> python main.py --from-scratch
+============================================================
+RUNNING FROM SCRATCH — All previous progress will be ignored
+============================================================
+
+============================================================
+STAGE: PREPROCESSING
+============================================================
+[Preprocess] Loading dataset from: D:\Github\CourseML\github_shared\data\EEG\EpilepticSeizure\Epileptic Seizure Recognition.csv
+[Preprocess] Raw shape: (11500, 180)
+[Preprocess] Feature matrix shape: (11500, 178)
+[Preprocess] Class distribution (binary): seizure=2300, non-seizure=9200
+[Preprocess] Train: (9200, 178), Test: (2300, 178)
+[Preprocess] Data saved to results/
+
+[DONE] Stage 'preprocessing' completed in 1.52s
+
+============================================================
+STAGE: BASELINES
+============================================================
+[Baselines] Loading preprocessed data...
+[Baselines] Training Random Forest...
+  [RandomForest] Accuracy=0.9709  F1=0.9245  AUC=0.9960  Time=1.74s
+[Baselines] Training SVM (RBF)...
+  [SVM_RBF] Accuracy=0.9787  F1=0.9462  AUC=0.9961  Time=9.56s
+[Baselines] Training Gradient Boosting...
+  [GradientBoosting] Accuracy=0.9743  F1=0.9336  AUC=0.9962  Time=113.43s
+[Baselines] Computing mutual information for Top-39 MI Filter...
+[Baselines] Top-39 MI features: ['X44', 'X172', 'X2', 'X160', 'X39', 'X161', 'X128', 'X158', 'X127', 'X129']...
+[Baselines] Training Random Forest on Top-39 MI features...
+  [Top39_MI_Filter] Accuracy=0.9648  F1=0.9109  AUC=0.9926  Time=1.83s
+[Baselines] All baselines completed.
+
+[DONE] Stage 'baselines' completed in 134.53s
+
+============================================================
+STAGE: AGENT_METHOD
+============================================================
+============================================================
+[Agent] LLM-Guided Iterative Feature Selection Agent
+============================================================
+[Agent] Computing feature statistics...
+[Agent] HuggingFace token loaded.
+
+--- Iteration 1/5 ---
+[Agent] Querying LLM for feature selection...
+[Agent] Trying model: Qwen/Qwen2.5-1.5B-Instruct (temperature=0.3)
+[Agent] LLM responded in 12.40s
+[Agent] LLM response (first 200 chars): ```json
+["X44", "X172", "X2", "X160", "X39", "X161", "X128", "X158", "X127", "X129", "X112", "X38", "X14", "X157", "X174", "X4", "X31", "X159", "X166", "X16", "X126", "X52", "X124", "X141", "X53", "X1
+[Agent] Evaluating 40 features...
+[Agent] Accuracy=0.9648  F1=0.9107  AUC=0.9928
+
+--- Iteration 2/5 ---
+[Agent] Querying LLM for feature selection...
+[Agent] Trying model: Qwen/Qwen2.5-1.5B-Instruct (temperature=0.7)
+[Agent] LLM responded in 8.29s
+[Agent] LLM response (first 200 chars): ```json
+["X172", "X2", "X160", "X158", "X128", "X157", "X174", "X47", "X31", "X159", "X166", "X162", "X161", "X124", "X141", "X105", "X167", "X111", "X156", "X68", "X126", "X53", "X90"]
+```
+[Agent] Evaluating 23 features...
+[Agent] Accuracy=0.9583  F1=0.8943  AUC=0.9883
+
+--- Iteration 3/5 ---
+[Agent] Querying LLM for feature selection...
+[Agent] Trying model: Qwen/Qwen2.5-1.5B-Instruct (temperature=0.7)
+[Agent] LLM responded in 8.53s
+[Agent] LLM response (first 200 chars): ```json
+["X129", "X14", "X127", "X174", "X160", "X112", "X39", "X124", "X111", "X162", "X126", "X172", "X161", "X158", "X166", "X157", "X128", "X167", "X159", "X141", "X105"]
+```
+[Agent] Evaluating 21 features...
+[Agent] Accuracy=0.9552  F1=0.8869  AUC=0.9866
+
+--- Iteration 4/5 ---
+[Agent] Querying LLM for feature selection...
+[Agent] Trying model: Qwen/Qwen2.5-1.5B-Instruct (temperature=0.7)
+[Agent] LLM responded in 7.76s
+[Agent] LLM response (first 200 chars): ```json
+["X44", "X2", "X161", "X174", "X166", "X38", "X14", "X158", "X159", "X172", "X162", "X160", "X167", "X16", "X127", "X128", "X129", "X124", "X112", "X105", "X111"]
+```
+[Agent] Evaluating 21 features...
+[Agent] Accuracy=0.9557  F1=0.8879  AUC=0.9867
+
+--- Iteration 5/5 ---
+[Agent] Querying LLM for feature selection...
+[Agent] Trying model: Qwen/Qwen2.5-1.5B-Instruct (temperature=0.7)
+[Agent] LLM responded in 7.68s
+[Agent] LLM response (first 200 chars): ```json
+["X126", "X47", "X163", "X155", "X146", "X144", "X125", "X123", "X121", "X116", "X115", "X114", "X110", "X109", "X108", "X107", "X106", "X105", "X99", "X97"]
+```
+[Agent] Evaluating 20 features...
+[Agent] Accuracy=0.9583  F1=0.8947  AUC=0.9868
+
+[Agent] Best iteration: 1
+[Agent] Best features (40): ['X44', 'X172', 'X2', 'X160', 'X39', 'X161', 'X128', 'X158', 'X127', 'X129']...
+[Agent] Best Accuracy=0.9648  F1=0.9107  AUC=0.9928
+[Agent] Results saved to results/agent_method.json
+
+[DONE] Stage 'agent_method' completed in 77.53s
+
+============================================================
+STAGE: EVALUATION
+============================================================
+======================================================================
+EVALUATION SUMMARY — Epileptic Seizure Detection (Binary)
+======================================================================
+
+              Model  Accuracy     F1  Precision  Recall  ROC_AUC  N_Features  Best_Iteration  Train_Time_Sec
+       RandomForest    0.9709 0.9245     0.9602  0.8913   0.9960         178             NaN          1.7407
+            SVM_RBF    0.9787 0.9462     0.9557  0.9370   0.9961         178             NaN          9.5560
+   GradientBoosting    0.9743 0.9336     0.9674  0.9022   0.9962         178             NaN        113.4315
+    Top39_MI_Filter    0.9648 0.9109     0.9220  0.9000   0.9926          39             NaN          1.8335
+LLM_FeatureSelector    0.9648 0.9107     0.9239  0.8978   0.9928          40          1.0000             NaN
+
+
+Confusion Matrices:
+----------------------------------------
+
+RandomForest:
+  TN= 1823  FP=   17
+  FN=   50  TP=  410
+
+SVM_RBF:
+  TN= 1820  FP=   20
+  FN=   29  TP=  431
+
+GradientBoosting:
+  TN= 1826  FP=   14
+  FN=   45  TP=  415
+
+Top39_MI_Filter:
+  TN= 1805  FP=   35
+  FN=   46  TP=  414
+
+LLM_FeatureSelector:
+  TN= 1806  FP=   34
+  FN=   47  TP=  413
+
+[Evaluate] Summary saved to D:\Github\CourseML\github_shared\project\results\evaluation_summary.csv
+
+======================================================================
+KEY FINDINGS:
+======================================================================
+  Best F1 Score: SVM_RBF (0.9462)
+  Best Accuracy: SVM_RBF (0.9787)
+  Agent vs RF: F1 diff = -0.0138 using 40 features (vs 178)
+
+  Feature Overlap (LLM Agent ∩ Top-39 MI): 39/39 = 100.0%
+  Overlapping features: ['X1', 'X2', 'X3', 'X4', 'X14', 'X16', 'X31', 'X37', 'X38', 'X39', 'X44', 'X47', 'X52', 'X53', 'X67', 'X68', 'X77', 'X90', 'X91', 'X105', 'X111', 'X112', 'X124', 'X126', 'X127', 'X128', 'X129', 'X141', 'X156', 'X157', 'X158', 'X159', 'X160', 'X161', 'X162', 'X166', 'X167', 'X172', 'X174']
+  Only in LLM Agent: ['X61']
+
+[DONE] Stage 'evaluation' completed in 0.05s
+
+============================================================
+STAGE: VISUALIZATION
+============================================================
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+
+[DONE] Stage 'visualization' completed in 2.99s
+
+============================================================
+PIPELINE COMPLETE — Total time: 216.64s
+============================================================
+(ml) PS D:\Github\CourseML\github_shared\project>
+(ml) PS D:\Github\CourseML\github_shared\project> dir
+
+
+    Directory: D:\Github\CourseML\github_shared\project
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----         Tue 03 03     23:21                figures
+d-----         Wed 04 03      9:13                results
+d-----         Tue 03 03     23:19                src
+-a----         Tue 03 03     23:33           4606 main.py
+-a----         Wed 04 03      9:41          12063 README.md
+
+
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project>
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+Traceback (most recent call last):
+  File "D:\Github\CourseML\github_shared\project\src\visualize.py", line 323, in <module>
+    generate_all_figures()
+  File "D:\Github\CourseML\github_shared\project\src\visualize.py", line 313, in generate_all_figures
+    plot_performance_comparison(models)
+  File "D:\Github\CourseML\github_shared\project\src\visualize.py", line 60, in plot_performance_comparison
+    ax.set_xlabel(fontsize=14)
+TypeError: _AxesBase.set_xlabel() missing 1 required positional argument: 'xlabel'
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project> python .\src\visualize.py
+[Visualize] Generating all figures...
+[Visualize] Generating performance comparison bar chart...
+  Saved: D:\Github\CourseML\github_shared\project\figures\performance_comparison.png
+[Visualize] Generating confusion matrices...
+  Saved: D:\Github\CourseML\github_shared\project\figures\confusion_matrices.png
+[Visualize] Generating agent iteration plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\agent_iterations.png
+[Visualize] Generating feature importance plot...
+  Saved: D:\Github\CourseML\github_shared\project\figures\feature_importance.png
+[Visualize] Generating ROC curves...
+  Saved: D:\Github\CourseML\github_shared\project\figures\roc_curves.png
+
+[Visualize] All figures saved to D:\Github\CourseML\github_shared\project\figures/
+(ml) PS D:\Github\CourseML\github_shared\project>
