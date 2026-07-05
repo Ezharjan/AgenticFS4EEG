@@ -2,7 +2,7 @@
   "$schema": "./config.schema.json",
   "site": {
     "title": "Agentic Feature Selection via LLM for Epileptic Seizure Detection",
-    "venue": "BioNLP 2026",
+    "venue": "ACL BioNLP 2026",
     "description": "An agentic LLM-guided feature selection framework for binary epileptic seizure detection on the Epileptic Seizure Recognition dataset. A small instruction-tuned LLM (Qwen2.5-1.5B-Instruct) reduces 178 EEG features to 40, and is presented as an empirical baseline that behaves close to a univariate mutual-information ranker.",
     "keywords": "Epileptic Seizure Detection, EEG, Feature Selection, Large Language Models, LLM Agent, Mutual Information, Qwen2.5, Random Forest, Empirical Baseline",
     "favicon": "favicon.ico",
