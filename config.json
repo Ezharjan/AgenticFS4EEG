@@ -1,0 +1,139 @@
+{
+  "$schema": "./config.schema.json",
+  "site": {
+    "title": "Agentic Feature Selection via LLM for Epileptic Seizure Detection",
+    "venue": "BioNLP 2026",
+    "description": "An agentic LLM-guided feature selection framework for binary epileptic seizure detection on the Epileptic Seizure Recognition dataset. A small instruction-tuned LLM (Qwen2.5-1.5B-Instruct) reduces 178 EEG features to 40, and is presented as an empirical baseline that behaves close to a univariate mutual-information ranker.",
+    "keywords": "Epileptic Seizure Detection, EEG, Feature Selection, Large Language Models, LLM Agent, Mutual Information, Qwen2.5, Random Forest, Empirical Baseline",
+    "favicon": "favicon.ico",
+    "lang": "en",
+    "url": "",
+    "publicationDate": "2026"
+  },
+  "authors": [
+    {
+      "name": "Aizierjiang Aiersilan",
+      "url": "https://ezharjan.github.io/",
+      "affiliations": [1]
+    },
+    {
+      "name": "Xiaodong Qu",
+      "url": "https://scholar.google.com/citations?user=yJMiFKsAAAAJ&hl=en",
+      "affiliations": [1]
+    }
+  ],
+  "affiliations": [
+    { "id": 1, "name": "The George Washington University" }
+  ],
+  "links": [
+    { "type": "arxiv", "label": "arXiv", "icon": "ai ai-arxiv", "url": "REPLACE_ME", "enabled": false },
+    { "type": "poster", "label": "Poster", "icon": "fas fa-file-image", "url": "paper_poster.pdf", "enabled": true },
+    { "type": "confab", "label": "Confab", "icon": "fas fa-calendar-check", "url": "https://cal.com/ezhar/30min", "enabled": true },
+    { "type": "dataset", "label": "Dataset", "icon": "fas fa-database", "url": "https://www.kaggle.com/datasets/harunshimanto/epileptic-seizure-recognition", "enabled": true },
+    { "type": "code", "label": "Code", "icon": "fab fa-github", "url": "https://github.com/Ezharjan/AgenticFS4EEG/", "enabled": true },
+    { "type": "paper", "label": "Paper", "icon": "fas fa-solid fa-book-open", "url": "https://aclanthology.org/2026.bionlp-1.6/", "enabled": true }
+  ],
+  "abstract": {
+    "title": "Abstract",
+    "body": "Automated epileptic seizure detection from electroencephalography (EEG) signals is a clinically important task in which feature selection is typically performed using purely statistical criteria. We investigate whether a small instruction-tuned large language model (LLM) can guide iterative feature selection for binary seizure detection on the Epileptic Seizure Recognition dataset (11,500 samples, 178 features). The LLM agent (Qwen2.5-1.5B-Instruct) receives five complementary statistical summaries and selects a feature subset through multi-round reasoning. The agent achieves <b>96.5% accuracy and 0.911 F1 with 40 features</b>, compared to 97.9% accuracy and 0.946 F1 for the best full-feature baseline (SVM-RBF on 178 features). Critically, <b>39 of the agent's 40 features coincide with the top-39 mutual-information features</b>, and a deterministic Top-39 MI filter, evaluated by the same Random Forest classifier, attains the same 96.5% accuracy and 0.911 F1. We therefore present this work as an <b>empirical baseline</b>: at the 1.5B-parameter scale, the LLM behaves close to a univariate MI ranker. We situate the result against the recent LLM-based feature selection literature and enumerate the ablations and multi-dataset extensions required to determine whether larger or domain-specialized LLMs add value beyond statistical filtering."
+  },
+  "sections": [
+    {
+      "type": "list",
+      "title": "Contributions",
+      "ordered": true,
+      "align": "left",
+      "items": [
+        "An <b>agentic framework</b> coupling LLM reasoning with five complementary statistics (mutual information, Pearson correlation, variance, Random Forest importance, and the ANOVA F-score) for iterative EEG feature selection.",
+        "An evaluation showing that compressing the feature space from <b>178 to 40 features</b> (a 77.5% reduction) via LLM mediation incurs only a 1.4 percentage-point accuracy gap relative to the best full-feature baseline.",
+        "A controlled comparison against a deterministic <b>Top-39 MI filter</b>, evaluated with the same Random Forest classifier on the same split, showing that at the 1.5B-parameter scale the LLM agent's selection coincides with the MI ranking on 39 of 40 features and produces statistically indistinguishable downstream metrics."
+      ]
+    },
+    {
+      "type": "group",
+      "title": "Method",
+      "blocks": [
+        { "type": "text", "align": "justify", "body": "The pipeline comprises five stages: preprocessing, baseline training, LLM-guided feature selection, evaluation, and visualization. For each of the 178 features the agent computes five complementary statistics on the training set: mutual information, Pearson correlation, variance, Random Forest importance, and the ANOVA F-score. These summaries are compiled into a structured prompt, and <b>Qwen2.5-1.5B-Instruct</b> proposes a feature subset over five rounds of reasoning. A two-phase temperature schedule (0.3 for the first iteration, 0.7 thereafter) governs exploration, and a Random Forest (200 trees, depth 20) scores each proposed subset; the iteration with the highest F1-score is retained." },
+        { "type": "figure", "image": "static/images/pipeline.jpg", "alt": "Five-stage experimental pipeline", "width": "100%", "caption": "<b>Figure 1. Five-stage experimental pipeline.</b> The LLM Agent Feature Selection stage (emphasized) is the methodological focus of this work." },
+        { "type": "figure", "image": "static/images/agent_loop.jpg", "alt": "LLM agent iterative reasoning loop", "width": "100%", "caption": "<b>Figure 2. LLM Agent iterative reasoning loop.</b> At each iteration, statistical summaries are compiled into a structured prompt, the LLM proposes a feature subset, a Random Forest evaluates the subset, and performance feedback informs the next round. The iteration with the highest F1-score is retained. A diversity fallback (dashed self-loop) activates if any proposal duplicates a prior selection." }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Dataset",
+      "align": "justify",
+      "body": "We use the <b>Epileptic Seizure Recognition</b> dataset, a publicly available benchmark derived from the Bonn University EEG database. It contains 11,500 EEG segments, each represented by 178 time-domain amplitude features (sampled at 173.61 Hz) and a class label in {1, 2, 3, 4, 5}, with exactly 2,300 samples per class. Following the standard protocol, the task is converted to binary classification: class 1 (seizure, n = 2,300) versus classes 2 to 5 (non-seizure, n = 9,200), a moderate 4:1 class imbalance. All features are standardized to zero mean and unit variance, and a stratified 80/20 split preserves class proportions across the training (n = 9,200) and test (n = 2,300) partitions."
+    },
+    {
+      "type": "group",
+      "title": "Results",
+      "blocks": [
+        { "type": "subtitle", "text": "Overall Performance" },
+        { "type": "text", "align": "justify", "body": "All methods exceed 96.4% accuracy and 0.992 AUC, confirming the dataset's high discriminability. SVM-RBF achieves the highest accuracy (97.9%), F1 (0.946), and recall (93.7%). The LLM agent isolates 40 features, dropping roughly three-quarters of the input space, and still preserves strong predictive power with only a minor metric drop. The <b>Top-39 MI Filter</b>, evaluated with the identical Random Forest classifier, attains comparable results from 39 features selected by mutual information alone; the agent's set is a strict superset of these 39 features, adding only X61 (39/40, 97.5% overlap). The two methods are identical to three decimals on accuracy, F1, and AUC." },
+        {
+          "type": "table",
+          "caption": "<b>Table 1. Binary seizure detection performance on the test set (2,300 samples).</b> Full-feature baselines use all 178 features; the Top-39 MI Filter uses 39 features and the LLM agent uses 40 features. Best value per column in <b>bold</b>.",
+          "columns": [
+            { "header": "Method", "align": "left" },
+            { "header": "Acc ↑" },
+            { "header": "Prec ↑" },
+            { "header": "Rec ↑" },
+            { "header": "F1 ↑" },
+            { "header": "AUC ↑" }
+          ],
+          "rows": [
+            { "cells": ["Random Forest", "0.971", "0.960", "0.891", "0.925", "0.996"] },
+            { "cells": ["SVM-RBF", { "v": "0.979", "class": "best" }, "0.956", { "v": "0.937", "class": "best" }, { "v": "0.946", "class": "best" }, "0.996"] },
+            { "cells": ["Gradient Boosting", "0.974", { "v": "0.967", "class": "best" }, "0.902", "0.934", { "v": "0.996", "class": "best" }] },
+            { "class": "baseline-row", "cells": ["Top-39 MI Filter (39 ft.)", "0.965", "0.922", "0.900", "0.911", "0.993"] },
+            { "cells": ["LLM Agent (40 ft.)", "0.965", "0.924", "0.898", "0.911", "0.993"] }
+          ]
+        },
+        { "type": "figure", "image": "static/images/performance_comparison.png", "alt": "Bar chart comparing all methods across metrics", "width": "100%", "caption": "<b>Figure 3.</b> Accuracy, F1, and AUC across all five methods. The LLM agent and Top-39 MI Filter perform nearly identically, both slightly below the full-feature baselines, with the gap most visible on precision and recall." },
+        { "type": "subtitle", "text": "Confusion Matrices" },
+        { "type": "figure", "image": "static/images/confusion_matrices.png", "alt": "Confusion matrices for all five methods", "width": "100%", "caption": "<b>Figure 4.</b> Confusion matrices on the test set for all five methods." },
+        { "type": "text", "align": "justify", "body": "SVM-RBF has 29 false negatives and 20 false positives, the best sensitivity. The LLM agent has 47 false negatives and 34 false positives, a 10.2% false-negative rate on the seizure class; the Top-39 MI Filter is comparable at 46 and 35. Gradient Boosting has the fewest false positives (14) but 45 false negatives, consistent with its high-precision profile." },
+        { "type": "subtitle", "text": "ROC Curves" },
+        { "type": "figure", "image": "static/images/roc_curves.png", "alt": "ROC curves for all five methods", "width": "70%", "caption": "<b>Figure 5.</b> All methods' ROC curves achieve AUC > 0.992. AUC ranges from 0.993 (Top-39 MI Filter) to 0.996 (Gradient Boosting), a 0.004 spread." },
+        { "type": "subtitle", "text": "Feature Selection Analysis" },
+        { "type": "figure", "image": "static/images/feature_importance.png", "alt": "Random Forest feature importances across all 178 features", "width": "100%", "caption": "<b>Figure 6.</b> Random Forest feature importances (mean decrease in impurity) for all 178 features." },
+        { "type": "text", "align": "justify", "body": "The agent selected 40 features spanning the full EEG segment, from X2 to X174, rather than concentrating on one region. Its five highest-MI selections are X44, X172, X2, X160, and X39, all with MI above 0.199. The chosen subset is a strict superset of the Top-39 MI features, supplementing them with only X61." },
+        { "type": "subtitle", "text": "Agent Iteration Behavior" },
+        { "type": "text", "align": "justify", "body": "The temperature schedule and feature-level feedback produced genuinely different subsets across iterations, with no diversity fallback triggered. The best selection was iteration 1 (T = 0.3, F1 0.911, 40 features); the higher-temperature iterations selected 20 to 23 features and underperformed within an F1 range of 0.024. Both regimes deviated from the prompted 30-feature target, indicating loose length-constraint adherence at this scale." },
+        {
+          "type": "table",
+          "caption": "<b>Table 2. Per-iteration agent outputs.</b> Iteration 1 (T = 0.3) is retained as the final selection. Best value per column in <b>bold</b>.",
+          "columns": [
+            { "header": "Iter.", "align": "left" },
+            { "header": "T" },
+            { "header": "#Feat. ↓" },
+            { "header": "Acc ↑" },
+            { "header": "F1 ↑" },
+            { "header": "AUC ↑" }
+          ],
+          "rows": [
+            { "cells": ["1", "0.3", "40", { "v": "0.965", "class": "best" }, { "v": "0.911", "class": "best" }, { "v": "0.993", "class": "best" }] },
+            { "cells": ["2", "0.7", "23", "0.958", "0.894", "0.988"] },
+            { "cells": ["3", "0.7", "21", "0.955", "0.887", "0.987"] },
+            { "cells": ["4", "0.7", "21", "0.956", "0.888", "0.987"] },
+            { "cells": ["5", "0.7", { "v": "20", "class": "best" }, "0.958", "0.895", "0.987"] }
+          ]
+        },
+        { "type": "figure", "image": "static/images/agent_iterations.png", "alt": "Agent performance profile across five iterations", "width": "100%", "caption": "<b>Figure 7.</b> Full performance profile of the LLM agent across the five iterations." }
+      ]
+    },
+    {
+      "type": "callout",
+      "body": "<b>Headline finding.</b> 39 of the agent's 40 features are exactly the top-39 mutual-information features, and a deterministic Top-39 MI filter evaluated by the same Random Forest classifier matches the agent's downstream metrics to three decimals. At the 1.5B-parameter scale, with MI presented as both a tabulated value and the row sort key, the model behaves close to a copy-the-top-ranked-rows heuristic. We frame this as an empirical baseline that future, more capable LLM feature-selection systems must beat to justify their added complexity."
+    }
+  ],
+  "poster": { "enabled": true, "title": "Poster", "file": "paper_poster.pdf" },
+  "bibtex": {
+    "title": "BibTeX",
+    "entry": "@inproceedings{aiersilan2026agentic,\n  title={Agentic Feature Selection via LLM for Epileptic Seizure Detection},\n  author={Aiersilan, Aizierjiang and Qu, Xiaodong},\n  booktitle={BioNLP 2026},\n  pages={64--74},\n  year={2026}\n}"
+  },
+  "footer": {
+    "showLinks": false,
+    "text": "© 2026 Aizierjiang Aiersilan."
+  }
+}

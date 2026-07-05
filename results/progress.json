@@ -1,9 +1,0 @@
-{
-  "completed_stages": [
-    "preprocessing",
-    "baselines",
-    "agent_method",
-    "evaluation",
-    "visualization"
-  ]
-}
